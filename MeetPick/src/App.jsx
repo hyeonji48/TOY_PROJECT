@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import "./App.css";
 
 const BASE_URL = "http://seoyeonlee.site/api";
-const USE_MOCK_DATA = false; // 목 데이터(Mock Data) 모드 활성화 (서버 연동 전이면 true)
+const USE_MOCK_DATA = true; // 목 데이터(Mock Data) 모드 활성화 (서버 연동 전이면 true)
 
 // 시간을 24시간제로 바꿔주는 파싱 헬퍼 함수
 const parseRecommendedTime = (timeStr) => {
@@ -63,6 +63,10 @@ function App() {
   const [availableTime, setAvailableTime] = useState("");
   const [aiRecommend, setAiRecommend] = useState(null);
   const [showToast, setShowToast] = useState(false);
+
+  // 대기 화면(waiting)을 위한 추가 상태
+  const [maxParticipants, setMaxParticipants] = useState(0);
+  const [responseCount, setResponseCount] = useState(0);
 
   const isReady =
     meetingName.trim() !== "" &&
@@ -125,12 +129,13 @@ function App() {
 
         // 생성 성공한 모임 아이디 저장.
         setMeetingId(mockNewMeeting.meetingId);
+        setMaxParticipants(mockNewMeeting.maxParticipants);
 
         setCurrentPage("answer");
 
         // 입력창 비우기.
-        setMeetingName("");
-        setParticipantCount("");
+        // setMeetingName(""); // 방장이 본인 응답을 위해 모임명을 볼 수 있도록 유지 (폼에서만 지우고 헤더용은 남김)
+        // setParticipantCount("");
       }, 300);
       return;
     }
@@ -142,7 +147,7 @@ function App() {
       },
       body: JSON.stringify({
         title: meetingName,
-        maxParticipants: participantCount,
+        maxParticipants: Number(participantCount),
       }),
     })
       .then((response) => {
@@ -156,16 +161,56 @@ function App() {
 
         // 생성 성공한 모임 아이디 저장.
         setMeetingId(data.meetingId);
+        setMaxParticipants(data.maxParticipants);
 
         setCurrentPage("answer");
 
         // 입력창 비우기.
-        setMeetingName("");
-        setParticipantCount("");
+        // setMeetingName("");
+        // setParticipantCount("");
       })
       .catch((error) => {
         console.error("데이터 생성 실패:", error);
         alert("모임 생성에 실패했습니다. 다시 시도해 주세요.");
+      });
+  };
+
+  // 모임의 응답 상태를 확인하여 대기 화면 또는 결과 화면으로 분기
+  const fetchResponsesAndCheck = (targetMeetingId) => {
+    if (USE_MOCK_DATA) {
+      console.log("[목 데이터 모드] 응답 현황 확인 중...");
+      setTimeout(() => {
+        // 목데이터 모드에서는 항상 임의로 현재까지 1개 등록된 상태라고 가정하거나, 
+        // 테스트 편의상 바로 result로 넘길지 결정해야 함.
+        // 여기서는 수동 버튼 클릭 시 인원이 다 모인 것으로 가짜 처리 (테스트용)
+        const mockResponses = Array.from({ length: maxParticipants || 6 }, (_, i) => ({ id: i }));
+        setResponseCount(mockResponses.length);
+
+        if (mockResponses.length >= (maxParticipants || 6)) {
+          setCurrentPage("result");
+        } else {
+          setCurrentPage("waiting");
+        }
+      }, 500);
+      return;
+    }
+
+    fetch(`${BASE_URL}/responses/meeting/${targetMeetingId}`)
+      .then((response) => response.json())
+      .then((data) => {
+        const count = data.length;
+        setResponseCount(count);
+
+        if (maxParticipants > 0 && count >= maxParticipants) {
+          // 인원이 모두 모임 -> 결과 화면
+          setCurrentPage("result");
+        } else {
+          // 인원이 덜 모임 -> 대기 화면
+          setCurrentPage("waiting");
+        }
+      })
+      .catch((error) => {
+        console.error("응답 현황 확인 실패:", error);
       });
   };
 
@@ -184,9 +229,13 @@ function App() {
         };
         console.log("[목 데이터 모드] 일정 응답 제출 성공:", mockResponse);
 
-        setCurrentPage("result");
         setNickname("");
         setAvailableTime("");
+        // 응답 제출 직후에는 일단 방금 제출한 내 것 포함해서 아직 다 안 찼다고 가정
+        setResponseCount((prev) => prev + 1);
+        
+        // 제출 즉시 result로 가지 않고, 일단 waiting으로 간 뒤 상태 체크 함수를 호출
+        setCurrentPage("waiting");
       }, 300);
       return;
     }
@@ -209,14 +258,15 @@ function App() {
         return response.json();
       })
       .then((data) => {
-        console.log("데이터 생성 성공:", data);
-
-        setCurrentPage("result");
+        console.log("응답 제출 성공:", data);
         setNickname("");
         setAvailableTime("");
+        
+        // 제출 후 전체 현황을 다시 불러와서 화면 분기 결정
+        fetchResponsesAndCheck(meetingId);
       })
       .catch((error) => {
-        console.error("데이터 생성 실패:", error);
+        console.error("응답 제출 실패:", error);
         alert("참여자 일정 응답을 보내는데 실패했습니다. 다시 시도해 주세요.");
       });
   };
@@ -245,13 +295,7 @@ function App() {
       return;
     }
 
-    fetch(`${BASE_URL}/meetings/${meetingId}/recommend`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ meetingId }),
-    })
+    fetch(`${BASE_URL}/meetings/${meetingId}/result`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("네트워크 응답에 문제가 있습니다.");
@@ -268,6 +312,49 @@ function App() {
       });
   };
 
+  // 모임 상세 정보 조회 api
+  const fetchMeetingDetails = (targetMeetingId) => {
+    if (USE_MOCK_DATA) {
+      console.log("[목 데이터 모드] 모임 상세 조회 시작:", targetMeetingId);
+      setMeetingName("멋사 토이프로젝트 회의 (초대됨)");
+      return;
+    }
+
+    fetch(`${BASE_URL}/meetings/${targetMeetingId}`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("모임 정보를 찾을 수 없습니다.");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        console.log("모임 상세 조회 성공:", data);
+        if (data && data.title) {
+          setMeetingName(data.title);
+        }
+        if (data && data.maxParticipants) {
+          setMaxParticipants(data.maxParticipants);
+        }
+      })
+      .catch((error) => {
+        console.error("모임 상세 조회 실패:", error);
+        alert("유효하지 않은 초대 링크이거나 모임 정보를 불러올 수 없습니다.");
+        setCurrentPage("hero");
+      });
+  };
+
+  // 페이지 최초 마운트 시 URL 쿼리 파라미터 감지 및 자동 초대장 이동
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("meetingId");
+    if (id) {
+      console.log("초대장 링크 감지됨. 모임 ID:", id);
+      setMeetingId(id);
+      setCurrentPage("answer");
+      fetchMeetingDetails(id);
+    }
+  }, []);
+
   // 결과 화면(result)에 진입하면 자동으로 AI 추천 API를 호출합니다.
   useEffect(() => {
     if (currentPage === "result") {
@@ -278,10 +365,21 @@ function App() {
   const parsedRecommend = aiRecommend ? parseRecommendedTime(aiRecommend.recommendedTime) : { date: "", time: "" };
   const parsedAlternative = aiRecommend ? parseRecommendedTime(aiRecommend.alternativeTime) : { date: "", time: "" };
 
-  const altAvailableCount = aiRecommend && aiRecommend.optionStats && aiRecommend.optionStats[1]
-    ? aiRecommend.optionStats[1].availableCount
-    : 5;
   const totalCount = aiRecommend ? aiRecommend.totalResponses : 6;
+
+  const recAvailableCount = aiRecommend && aiRecommend.optionStats
+    ? (aiRecommend.optionStats.find(item => 
+        item.option.replace(/\s+/g, "") === aiRecommend.recommendedTime.replace(/\s+/g, "")
+      )?.availableCount || totalCount)
+    : totalCount;
+
+  const altAvailableCount = aiRecommend && aiRecommend.optionStats
+    ? (aiRecommend.optionStats.find(item => 
+        item.option.replace(/\s+/g, "") === aiRecommend.alternativeTime.replace(/\s+/g, "")
+      )?.availableCount || 5)
+    : 5;
+
+  const recommendProgressPercent = (recAvailableCount / totalCount) * 100;
   const altProgressPercent = (altAvailableCount / totalCount) * 100;
 
   return (
@@ -616,7 +714,7 @@ function App() {
           <span
             className="share-button"
             onClick={() => {
-              const url = window.location.href;
+              const url = `${window.location.origin}${window.location.pathname}?meetingId=${meetingId}`;
               
               const triggerToast = () => {
                 setShowToast(true);
@@ -653,6 +751,80 @@ function App() {
           >
             페이지 공유하기
           </span>
+        </div>
+      </section>
+
+      {/* WAITING SCREEN */}
+      <section
+        className={`screen form-screen ${currentPage === "waiting" ? "active" : ""
+          }`}
+      >
+        <header className="topbar">
+          <button
+            className="back"
+            type="button"
+            aria-label="이전 화면"
+            onClick={() => { setCurrentPage("answer") }}
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="m15 5-7 7 7 7"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+
+          <img
+            className="topbar-logo"
+            src="/assets/logo.png"
+            alt="MeetPick"
+          />
+
+          <div className="dots">
+            <i></i>
+            <i></i>
+            <i className="active"></i>
+          </div>
+        </header>
+
+        <div className="waiting-container">
+          <div className="waiting-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+            </svg>
+          </div>
+          <h1>응답이 제출되었어요! 🎉</h1>
+          <p className="waiting-subtitle">
+            다른 팀원들의 응답을 기다리고 있습니다.
+            <br />
+            모두 제출하면 결과를 확인할 수 있어요.
+          </p>
+
+          <div className="waiting-card">
+            <span className="waiting-count-label">현재 응답 현황</span>
+            <div className="waiting-count-numbers">
+              <span className="current">{responseCount}</span>
+              <span className="total">/ {maxParticipants || 6}명</span>
+            </div>
+            
+            <div className="waiting-progress-track">
+              <div 
+                className="waiting-progress-fill" 
+                style={{ width: `${Math.min((responseCount / (maxParticipants || 6)) * 100, 100)}%` }}
+              ></div>
+            </div>
+          </div>
+
+          <div className="waiting-actions">
+            <button 
+              className="primary-button ready" 
+              onClick={() => fetchResponsesAndCheck(meetingId)}
+            >
+              새로고침
+            </button>
+          </div>
         </div>
       </section>
 
@@ -723,9 +895,9 @@ function App() {
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
               <g clipPath="url(#clip0_25_596)">
                 <path d="M11.9992 15.749V14.2491C11.9992 13.4535 11.6832 12.6905 11.1206 12.1279C10.558 11.5653 9.795 11.2493 8.99941 11.2493H4.49971C3.70411 11.2493 2.9411 11.5653 2.37853 12.1279C1.81596 12.6905 1.49991 13.4535 1.49991 14.2491V15.749" stroke="#10B981" strokeWidth="1.4999" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M6.74956 8.24936C8.4063 8.24936 9.74936 6.9063 9.74936 5.24956C9.74936 3.59281 8.4063 2.24976 6.74956 2.24976C5.09281 2.24976 3.74976 3.59281 3.74976 5.24956C3.74976 6.9063 5.09281 8.24936 6.74956 8.24936Z" stroke="#10B981" strokeWidth="1.4999" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M16.4989 15.7489V14.249C16.4984 13.5843 16.2772 12.9387 15.87 12.4133C15.4628 11.888 14.8926 11.5128 14.2491 11.3467" stroke="#10B981" strokeWidth="1.4999" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M11.9992 2.34741C12.6445 2.51263 13.2164 2.8879 13.6248 3.41407C14.0333 3.94025 14.2549 4.58739 14.2549 5.25347C14.2549 5.91955 14.0333 6.56669 13.6248 7.09286C13.2164 7.61903 12.6445 7.99431 11.9992 8.15952" stroke="#10B981" strokeWidth="1.4999" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M6.74956 8.24936C8.4063 8.24936 9.74936 6.9063 9.74936 5.24956C9.74936 3.59281 8.4063 2.24976 6.74956 2.24976C5.09281 2.24976 3.74976 3.59281 3.74976 5.24956C3.74976 6.9063 5.09281 8.24936 6.74956 8.24936Z" stroke="#10B981" strokeWidth="1.4999" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M16.4989 15.7489V14.249C16.4984 13.5843 16.2772 12.9387 15.87 12.4133C15.4628 11.888 14.8926 11.5128 14.2491 11.3467" stroke="#10B981" strokeWidth="1.4999" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M11.9992 2.34741C12.6445 2.51263 13.2164 2.8879 13.6248 3.41407C14.0333 3.94025 14.2549 4.58739 14.2549 5.25347C14.2549 5.91955 14.0333 6.56669 13.6248 7.09286C13.2164 7.61903 12.6445 7.99431 11.9992 8.15952" stroke="#10B981" strokeWidth="1.4999" strokeLinecap="round" strokeLinejoin="round" />
               </g>
               <defs>
                 <clipPath id="clip0_25_596">
@@ -768,7 +940,9 @@ function App() {
                 🎉 {aiRecommend.noticeText}
               </p>
 
-              <div className="bottom-bar"></div>
+              <div className="bottom-bar-track">
+                <div className="bottom-bar" style={{ width: `${recommendProgressPercent}%` }}></div>
+              </div>
             </div>
 
             <div className="alternative1-card">

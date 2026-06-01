@@ -1,0 +1,8 @@
+# Ignore backend repository
+TOY_1_BE/
+
+# Ignore zip files
+*.zip
+
+# Ignore macOS system files
+.DS_Store

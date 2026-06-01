@@ -468,12 +468,20 @@ h1 {
   gap: 4px;
 }
 
-.recommended-card .bottom-bar {
+.recommended-card .bottom-bar-track {
   width: 100%;
   height: 8px;
-  background: var(--orange);
+  background: rgba(255, 159, 10, 0.15); /* soft transparent orange background track */
   border-radius: 999px;
   margin-top: 24px;
+  overflow: hidden;
+}
+
+.recommended-card .bottom-bar {
+  height: 100%;
+  background: var(--orange);
+  border-radius: 999px;
+  transition: width 0.3s ease;
 }
 
 /* Alternative Card styling */
@@ -779,6 +787,103 @@ h1 {
   /* slate-grey fill from screenshot */
   border-radius: 999px;
   transition: width 0.3s ease;
+}
+
+/* Waiting Screen styling */
+.waiting-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 40px;
+}
+
+.waiting-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.waiting-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.waiting-container h1 {
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+
+.waiting-subtitle {
+  color: var(--ink);
+  opacity: 0.7;
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 32px;
+}
+
+.waiting-card {
+  width: 100%;
+  padding: 24px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.waiting-count-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #617974;
+  margin-bottom: 12px;
+}
+
+.waiting-count-numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.waiting-count-numbers .current {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--green);
+  line-height: 1;
+}
+
+.waiting-count-numbers .total {
+  font-size: 18px;
+  font-weight: 600;
+  color: #a2b5b0;
+}
+
+.waiting-progress-track {
+  width: 100%;
+  height: 12px;
+  background: #e8eee9;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.waiting-progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+  transition: width 0.5s ease-out;
+}
+
+.waiting-actions {
+  width: 100%;
 }
 
 /* Toast Scrim Backdrop Overlay */
