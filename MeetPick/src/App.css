@@ -414,11 +414,11 @@ h1 {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 24px 30px;
+  padding: 16px 20px;
   border-radius: 16px;
   border: 1.18px solid rgba(255, 210, 48, 0.60);
   background: linear-gradient(135deg, rgba(255, 251, 235, 0.80) 0%, rgba(254, 252, 232, 0.50) 100%);
-  margin-top: 20px;
+  margin-top: 12px;
   text-align: left;
 
   /* 칸 효과 */
@@ -426,7 +426,7 @@ h1 {
 }
 
 .recommended-card .badge-row {
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .recommended-card .badge {
@@ -442,25 +442,25 @@ h1 {
 }
 
 .recommended-card .recommend-date {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--orange);
-  margin-bottom: 6px;
+  margin-bottom: 2px;
   display: block;
 }
 
 .recommended-card .recommend-time {
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 800;
   color: var(--ink);
-  margin: 0 0 10px 0;
+  margin: 0 0 4px 0;
   line-height: 1;
   letter-spacing: -1px;
 }
 
 .recommended-card .recommend-notice {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--orange);
   display: flex;
@@ -473,7 +473,7 @@ h1 {
   height: 8px;
   background: rgba(255, 159, 10, 0.15); /* soft transparent orange background track */
   border-radius: 999px;
-  margin-top: 24px;
+  margin-top: 12px;
   overflow: hidden;
 }
 
@@ -489,20 +489,20 @@ h1 {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 24px 24px 24px 44px;
+  padding: 16px 16px 16px 36px;
   background: #ffffff;
   border-radius: 20px;
   box-shadow: var(--card-shadow);
-  margin-top: 16px;
+  margin-top: 8px;
   text-align: left;
 }
 
 .alternative1-card::before {
   content: "";
   position: absolute;
-  left: 20px;
-  top: 24px;
-  bottom: 24px;
+  left: 16px;
+  top: 16px;
+  bottom: 16px;
   width: 5px;
   background-color: var(--green);
   border-radius: 999px;
@@ -512,7 +512,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 
 .alt-badge {
@@ -535,17 +535,17 @@ h1 {
 
 .alt-date {
   display: block;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: #6f9188;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 
 .alt-time {
-  font-size: 36px;
+  font-size: 22px;
   font-weight: 800;
   color: var(--ink);
-  margin: 0 0 16px 0;
+  margin: 0 0 8px 0;
   line-height: 1;
   letter-spacing: -0.5px;
 }
@@ -567,12 +567,12 @@ h1 {
 
 /* AI Report Card styling */
 .ai-reason-card {
-  padding: 24px;
+  padding: 16px;
   background: rgba(0, 185, 139, 0.05);
   /* very soft light-minty green from screenshot */
   border: 1px solid rgba(0, 185, 139, 0.1);
-  border-radius: 24px;
-  margin-top: 16px;
+  border-radius: 20px;
+  margin-top: 8px;
   box-shadow: 0 4px 12px rgba(0, 185, 139, 0.03);
   text-align: left;
 }
@@ -581,15 +581,15 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .ai-reason-card .reason-icon-circle {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background-color: var(--green);
   /* bright green background for circle */
@@ -597,15 +597,15 @@ h1 {
 
 .ai-reason-card .reason-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
   color: #1f2c29;
 }
 
 .ai-reason-card .reason-text {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.6;
   color: #2d3d3a;
   letter-spacing: -0.3px;
 }
@@ -709,20 +709,20 @@ h1 {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 24px 24px 24px 44px;
+  padding: 16px 16px 16px 36px;
   background: #ffffff;
   border-radius: 20px;
   box-shadow: var(--card-shadow);
-  margin-top: 16px;
+  margin-top: 8px;
   text-align: left;
 }
 
 .candidate-card::before {
   content: "";
   position: absolute;
-  left: 20px;
-  top: 24px;
-  bottom: 24px;
+  left: 16px;
+  top: 16px;
+  bottom: 16px;
   width: 5px;
   background-color: #a2b5b0;
   /* calm grey-mint vertical bar from screenshot */
@@ -733,7 +733,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 
 .cand-badge {
@@ -758,17 +758,17 @@ h1 {
 
 .cand-date {
   display: block;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: #6f9188;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 
 .cand-time {
-  font-size: 36px;
+  font-size: 22px;
   font-weight: 800;
   color: var(--ink);
-  margin: 0 0 16px 0;
+  margin: 0 0 8px 0;
   line-height: 1;
   letter-spacing: -0.5px;
 }

@@ -277,8 +277,8 @@ function App() {
       setTimeout(() => {
         const mockData = {
           "totalResponses": 6,
-          "recommendedTime": "6월 1일(월) 저녁 7시",
-          "alternativeTime": "6월 8일(월) 저녁 7시",
+          "recommendedTime": "6월 1일 (월) 저녁 7시",
+          "alternativeTime": "6월 8일 (월) 저녁 7시",
           "reason": "가장 많은 인원(6명)이 참석 가능한 시간대입니다.",
           "noticeText": "모두가 모이기 좋은 월요일 저녁으로 확정될 것 같아요!",
           "isFallback": false,
@@ -286,6 +286,18 @@ function App() {
             {
               "option": "6월 1일 (월) 저녁 7시",
               "availableCount": 6
+            },
+            {
+              "option": "6월 8일 (월) 저녁 7시",
+              "availableCount": 5
+            },
+            {
+              "option": "6월 2일 (화) 저녁 8시",
+              "availableCount": 4
+            },
+            {
+              "option": "6월 3일 (수) 저녁 6시",
+              "availableCount": 3
             }
           ]
         };
@@ -970,7 +982,8 @@ function App() {
               .filter(item => {
                 const normalizedOption = item.option.replace(/\s+/g, "");
                 const normalizedAlternative = aiRecommend.alternativeTime.replace(/\s+/g, "");
-                return normalizedOption !== normalizedAlternative;
+                const normalizedRecommended = aiRecommend.recommendedTime.replace(/\s+/g, "");
+                return normalizedOption !== normalizedAlternative && normalizedOption !== normalizedRecommended;
               })
               .map((item, index) => {
                 const parsedItem = parseRecommendedTime(item.option);
