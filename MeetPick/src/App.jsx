@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
-const BASE_URL = "https://seoyeonlee.site/api";
+const BASE_URL = "/api";
 const USE_MOCK_DATA = false; // 목 데이터(Mock Data) 모드 활성화 (서버 연동 전이면 true)
 
 // 시간을 24시간제로 바꿔주는 파싱 헬퍼 함수
